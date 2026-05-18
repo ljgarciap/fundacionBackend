@@ -1,0 +1,1325 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Fundación Rebuild API",
+        "description": "API para la gestión administrativa de la Fundación",
+        "version": "1.0.0"
+    },
+    "paths": {
+        "/api/ahorros": {
+            "get": {
+                "tags": [
+                    "Ahorro"
+                ],
+                "summary": "Obtener historial general de ahorros con su acumulado",
+                "operationId": "c44ec8257ddd43bff182d5dfd6fcd4e5",
+                "responses": {
+                    "200": {
+                        "description": "Historial de transacciones de ahorros"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Ahorro"
+                ],
+                "summary": "Registrar un movimiento en el libro de ahorros",
+                "operationId": "8eb46fdb84186d99e79ca84f85ea16f3",
+                "responses": {
+                    "200": {
+                        "description": "Movimiento registrado con éxito"
+                    },
+                    "422": {
+                        "description": "Error en la validación de datos"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/login": {
+            "post": {
+                "tags": [
+                    "Autenticación"
+                ],
+                "summary": "Iniciar sesión",
+                "operationId": "222b2625838e3c57e017987f73598fda",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "documento": {
+                                        "type": "string"
+                                    },
+                                    "password": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Token de acceso"
+                    }
+                }
+            }
+        },
+        "/api/bitacora": {
+            "get": {
+                "tags": [
+                    "Sistema"
+                ],
+                "summary": "Obtener bitácora de movimientos (Audit Log)",
+                "operationId": "6d9added1335c9f9de08d2396cd6f048",
+                "responses": {
+                    "200": {
+                        "description": "Lista de logs"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/formatos/ingreso/{id}": {
+            "get": {
+                "tags": [
+                    "Formatos"
+                ],
+                "summary": "Generar PDF de formulario de ingreso",
+                "operationId": "c5bb68857c0829f6f983e9fd49aff102",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "PDF del formulario"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/formatos/carnet/{id}": {
+            "get": {
+                "tags": [
+                    "Formatos"
+                ],
+                "summary": "Generar PDF de carnet con código de barras",
+                "operationId": "b870a9edaa2dff9a934a0ba0cab95cba",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "PDF del carnet"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/formatos/barcodes/productos": {
+            "get": {
+                "tags": [
+                    "Formatos"
+                ],
+                "summary": "Generar listado de códigos de barras de productos",
+                "operationId": "e1505b522f60b5b5e57ed1e12862b940",
+                "responses": {
+                    "200": {
+                        "description": "PDF con listado de barcodes"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/formatos/barcodes/residentes": {
+            "get": {
+                "tags": [
+                    "Formatos"
+                ],
+                "summary": "Generar listado de códigos de barras de residentes",
+                "operationId": "f2071f0d25f8c4de0de9a7a12f52ea6b",
+                "responses": {
+                    "200": {
+                        "description": "PDF con listado de barcodes"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/lavadas": {
+            "get": {
+                "tags": [
+                    "Lavandería"
+                ],
+                "summary": "Obtener lista de cargos de lavandería de residentes",
+                "operationId": "5f7922384e41414f633540ec080ea83a",
+                "responses": {
+                    "200": {
+                        "description": "Lista de cargos de lavadas"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Lavandería"
+                ],
+                "summary": "Crear un nuevo cobro/cargo de lavandería para un residente",
+                "operationId": "e3875d4f91eef726b2a8dbcad7eae3ba",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "idresidentes": {
+                                        "type": "integer"
+                                    },
+                                    "valorinicial": {
+                                        "type": "integer"
+                                    },
+                                    "diacobro": {
+                                        "type": "string",
+                                        "format": "date"
+                                    },
+                                    "nomfund": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Cargo de lavandería creado"
+                    },
+                    "422": {
+                        "description": "Error de validación"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/lavadas/{id}/pagos": {
+            "post": {
+                "tags": [
+                    "Lavandería"
+                ],
+                "summary": "Registrar un abono/pago a un cobro de lavandería",
+                "operationId": "e0a2330139dc852b439c71900d2edd3d",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "abono": {
+                                        "type": "integer"
+                                    },
+                                    "fechaabono": {
+                                        "type": "string",
+                                        "format": "date"
+                                    },
+                                    "channel": {
+                                        "type": "string",
+                                        "enum": [
+                                            "colombia",
+                                            "colpatria",
+                                            "efectivo",
+                                            "none"
+                                        ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Pago registrado con éxito"
+                    },
+                    "422": {
+                        "description": "Error de validación"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/minutas": {
+            "get": {
+                "tags": [
+                    "Minuta"
+                ],
+                "summary": "Listar registros de la minuta de portería",
+                "operationId": "b33dc8133ebfb01fed8a9bf00b6108ae",
+                "responses": {
+                    "200": {
+                        "description": "Lista paginada de minutas"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Minuta"
+                ],
+                "summary": "Registrar una nueva visita en la minuta de portería",
+                "operationId": "4a2ecff14282231830d57b7ae3daec21",
+                "responses": {
+                    "200": {
+                        "description": "Registro exitoso"
+                    },
+                    "422": {
+                        "description": "Error de validación"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/minutas/visitantes": {
+            "get": {
+                "tags": [
+                    "Minuta"
+                ],
+                "summary": "Obtener lista de visitantes registrados para autocompletado",
+                "operationId": "dda59666b5a9471c5bc09666bdf2a33f",
+                "responses": {
+                    "200": {
+                        "description": "Lista de visitantes únicos"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/pedidos": {
+            "get": {
+                "tags": [
+                    "Pedidos"
+                ],
+                "summary": "Obtener lista de pedidos de compra",
+                "operationId": "e848822b988b4e4cf96af0f71f29581c",
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "start_date",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "end_date",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "idproveedores",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Historial de compras paginado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Pedidos"
+                ],
+                "summary": "Crear una nueva factura de compra (Borrador)",
+                "operationId": "36884e796fd6f470919017f7ca543cd0",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "fecha": {
+                                        "type": "string",
+                                        "format": "date"
+                                    },
+                                    "documento": {
+                                        "type": "string"
+                                    },
+                                    "idproveedores": {
+                                        "type": "integer"
+                                    },
+                                    "valor": {
+                                        "type": "number"
+                                    },
+                                    "observaciones": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Factura borrador iniciada"
+                    },
+                    "422": {
+                        "description": "Error de validación"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/pedidos/{id}": {
+            "get": {
+                "tags": [
+                    "Pedidos"
+                ],
+                "summary": "Ver el detalle de una compra",
+                "operationId": "41f9fd012dcc6f1915be1a7372c7d87b",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Detalle de compra e ítems"
+                    },
+                    "404": {
+                        "description": "Compra no encontrada"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/pedidos/{id}/items": {
+            "post": {
+                "tags": [
+                    "Pedidos"
+                ],
+                "summary": "Añadir producto a la factura de compra",
+                "operationId": "bc671c9e7a27766499b34ce9899f3032",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "idproductos": {
+                                        "type": "integer"
+                                    },
+                                    "cantidad": {
+                                        "type": "integer"
+                                    },
+                                    "valor": {
+                                        "type": "number"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Producto añadido con éxito"
+                    },
+                    "422": {
+                        "description": "Error de validación"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/pedidos/{id}/items/{itemId}": {
+            "delete": {
+                "tags": [
+                    "Pedidos"
+                ],
+                "summary": "Eliminar producto de la factura de compra",
+                "operationId": "b5075e9b40f0722ffb8eb55dfdf8492b",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Producto eliminado"
+                    },
+                    "404": {
+                        "description": "Producto no encontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/pedidos/{id}/finalizar": {
+            "post": {
+                "tags": [
+                    "Pedidos"
+                ],
+                "summary": "Finalizar y pagar factura de compra",
+                "operationId": "a52cb6c141cb79b62c3af9f5af32be88",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "channel": {
+                                        "type": "string",
+                                        "enum": [
+                                            "colombia",
+                                            "colpatria",
+                                            "efectivo"
+                                        ]
+                                    },
+                                    "fecha": {
+                                        "type": "string",
+                                        "format": "date"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Factura finalizada y pagada con éxito"
+                    },
+                    "422": {
+                        "description": "Error de validación"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/proveedores": {
+            "get": {
+                "tags": [
+                    "Proveedores"
+                ],
+                "summary": "Obtener lista de proveedores",
+                "operationId": "7f6ed20dc86f1682aa7e31d71afa37df",
+                "responses": {
+                    "200": {
+                        "description": "Lista de proveedores"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Proveedores"
+                ],
+                "summary": "Crear un nuevo proveedor",
+                "operationId": "a1046f3d7a3c804651bf420761995e57",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "nombre": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Proveedor creado"
+                    },
+                    "422": {
+                        "description": "Error de validación"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/proveedores/{id}": {
+            "put": {
+                "tags": [
+                    "Proveedores"
+                ],
+                "summary": "Actualizar un proveedor",
+                "operationId": "28ff17fc2a31c61745cbe9a18da5aa32",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "nombre": {
+                                        "type": "string"
+                                    },
+                                    "estado": {
+                                        "type": "integer"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Proveedor actualizado"
+                    },
+                    "404": {
+                        "description": "Proveedor no encontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Proveedores"
+                ],
+                "summary": "Desactivar/Eliminar un proveedor",
+                "operationId": "2b9dc197602ee96f15138b4ad2024fab",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Proveedor desactivado"
+                    },
+                    "404": {
+                        "description": "Proveedor no encontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/reportes/dashboard": {
+            "get": {
+                "tags": [
+                    "Reportes"
+                ],
+                "summary": "Obtener estadísticas del dashboard",
+                "operationId": "f226400baaf1495043524404382395c8",
+                "responses": {
+                    "200": {
+                        "description": "Estadísticas generales"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/reportes/ingresos-mensuales": {
+            "get": {
+                "tags": [
+                    "Reportes"
+                ],
+                "summary": "Obtener histórico de ingresos por mes",
+                "operationId": "d83b9968c6ad7c3f5a2d5c7cb8a32eab",
+                "responses": {
+                    "200": {
+                        "description": "Listado mensual"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/residentes": {
+            "get": {
+                "tags": [
+                    "Residentes"
+                ],
+                "summary": "Listar residentes",
+                "operationId": "287d703a536d9871d253a7feda7f079d",
+                "parameters": [
+                    {
+                        "name": "estado",
+                        "in": "query",
+                        "description": "Filtrar por estado (A, I, E)",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Lista de residentes"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/residentes/{id}/status": {
+            "patch": {
+                "tags": [
+                    "Residentes"
+                ],
+                "summary": "Actualizar estado de residente (Inactivar/Reactivar)",
+                "operationId": "ae0faebf85b6cd1ad22c7a95e33beb7d",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "estado": {
+                                        "type": "string",
+                                        "enum": [
+                                            "A",
+                                            "I",
+                                            "E"
+                                        ]
+                                    },
+                                    "motivo": {
+                                        "type": "string"
+                                    },
+                                    "fecha": {
+                                        "type": "string",
+                                        "format": "date"
+                                    },
+                                    "valor_pension": {
+                                        "type": "number"
+                                    },
+                                    "dia_cobro": {
+                                        "type": "integer"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Estado actualizado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/residentes/{id}/history": {
+            "get": {
+                "tags": [
+                    "Residentes"
+                ],
+                "summary": "Obtener trazabilidad completa del residente",
+                "operationId": "cbe9cec956adc1ee0442307e51d12cf2",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Historial consolidado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/residentes/{id}/biometrics": {
+            "post": {
+                "tags": [
+                    "Residentes"
+                ],
+                "summary": "Cargar firma o huella biométrica",
+                "operationId": "6b9ed4ee5f1c6f4b91a51b292ba34adc",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Biométricos actualizados"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/tienda/inventario": {
+            "get": {
+                "tags": [
+                    "Tienda"
+                ],
+                "summary": "Listar inventario de tienda",
+                "operationId": "96a8852e5357f25251e1cbacf099f555",
+                "responses": {
+                    "200": {
+                        "description": "Inventario actual"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/tienda/residentes": {
+            "get": {
+                "tags": [
+                    "Tienda"
+                ],
+                "summary": "Listar residentes con su saldo de tienda",
+                "operationId": "bac12a97291ce9bdcbf854538405fd8d",
+                "responses": {
+                    "200": {
+                        "description": "Lista de residentes y saldos"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/tienda/venta": {
+            "post": {
+                "tags": [
+                    "Tienda"
+                ],
+                "summary": "Procesar una venta en tienda",
+                "operationId": "cb758fe396ac70c4738fd5e41670998b",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "idresidentes": {
+                                        "type": "integer"
+                                    },
+                                    "items": {
+                                        "type": "array",
+                                        "items": {
+                                            "properties": {
+                                                "idproductos": {
+                                                    "type": "integer"
+                                                },
+                                                "cantidad": {
+                                                    "type": "integer"
+                                                },
+                                                "precio": {
+                                                    "type": "number"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Venta procesada"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/uniformes": {
+            "get": {
+                "tags": [
+                    "Uniformes"
+                ],
+                "summary": "Obtener lista de control de uniformes de residentes",
+                "operationId": "2bf8a2fac46821441811bc6a557a1897",
+                "responses": {
+                    "200": {
+                        "description": "Lista de uniformes"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/uniformes/{id}": {
+            "get": {
+                "tags": [
+                    "Uniformes"
+                ],
+                "summary": "Obtener detalle y abonos de uniforme",
+                "operationId": "d675bd80ef0b93fd62e097527fa3780e",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Detalle del uniforme"
+                    },
+                    "404": {
+                        "description": "Uniforme no encontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Uniformes"
+                ],
+                "summary": "Actualizar estado de entrega física y comentarios de uniformes",
+                "operationId": "90e28a36dfa61eb2dd730d8e2ab1a4f7",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "nuevo": {
+                                        "type": "string",
+                                        "enum": [
+                                            "Entregado",
+                                            "Pendiente"
+                                        ]
+                                    },
+                                    "antiguo": {
+                                        "type": "string",
+                                        "enum": [
+                                            "Entregado",
+                                            "Pendiente"
+                                        ]
+                                    },
+                                    "visita": {
+                                        "type": "string",
+                                        "enum": [
+                                            "Entregado",
+                                            "Pendiente"
+                                        ]
+                                    },
+                                    "buzo": {
+                                        "type": "string",
+                                        "enum": [
+                                            "Entregado",
+                                            "Pendiente"
+                                        ]
+                                    },
+                                    "valorcobro": {
+                                        "type": "integer"
+                                    },
+                                    "comentario": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Estado de uniformes actualizado"
+                    },
+                    "404": {
+                        "description": "Uniforme no encontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/uniformes/{id}/abonos": {
+            "post": {
+                "tags": [
+                    "Uniformes"
+                ],
+                "summary": "Registrar un abono al uniforme del residente",
+                "operationId": "09c7209155081a480da07d204f73cf32",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "abono": {
+                                        "type": "integer"
+                                    },
+                                    "fechaabono": {
+                                        "type": "string",
+                                        "format": "date"
+                                    },
+                                    "channel": {
+                                        "type": "string",
+                                        "enum": [
+                                            "colombia",
+                                            "colpatria",
+                                            "efectivo",
+                                            "none"
+                                        ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Abono registrado"
+                    },
+                    "422": {
+                        "description": "Error de validación"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "bearerFormat": "JWT",
+                "scheme": "bearer"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Ahorro",
+            "description": "Ahorro"
+        },
+        {
+            "name": "Autenticación",
+            "description": "Autenticación"
+        },
+        {
+            "name": "Sistema",
+            "description": "Sistema"
+        },
+        {
+            "name": "Formatos",
+            "description": "Formatos"
+        },
+        {
+            "name": "Lavandería",
+            "description": "Lavandería"
+        },
+        {
+            "name": "Minuta",
+            "description": "Minuta"
+        },
+        {
+            "name": "Pedidos",
+            "description": "Pedidos"
+        },
+        {
+            "name": "Proveedores",
+            "description": "Proveedores"
+        },
+        {
+            "name": "Reportes",
+            "description": "Reportes"
+        },
+        {
+            "name": "Residentes",
+            "description": "Residentes"
+        },
+        {
+            "name": "Tienda",
+            "description": "Tienda"
+        },
+        {
+            "name": "Uniformes",
+            "description": "Uniformes"
+        }
+    ]
+}
