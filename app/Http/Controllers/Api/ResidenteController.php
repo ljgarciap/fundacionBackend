@@ -31,7 +31,12 @@ class ResidenteController extends Controller
     )]
     public function index(Request $request)
     {
-        $query = Residente::with(['acudientes', 'historialMedico', 'historial', 'cobrospension', 'uniforme']);
+        $relations = [];
+        if ($request->has('with_relations') && $request->with_relations === 'true') {
+            $relations = ['acudientes', 'historialMedico', 'historial', 'cobrospension', 'uniforme'];
+        }
+
+        $query = Residente::with($relations);
         if ($request->has('estado')) {
             $estado = $request->estado;
             if ($estado === 'A') {

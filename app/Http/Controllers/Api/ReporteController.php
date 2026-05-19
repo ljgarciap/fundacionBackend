@@ -102,7 +102,7 @@ class ReporteController extends Controller
 
         // Stats summary
         $total    = $data->count();
-        $activos  = $data->where('estado', 'A')->count();
+        $activos  = $data->whereIn('estado', ['A', 'E'])->count();
         $inactivos= $data->where('estado', 'I')->count();
         $reingresantes = $data->groupBy('documentor')->filter(fn($g) => $g->count() > 1)->count();
 
@@ -226,7 +226,7 @@ class ReporteController extends Controller
     public function resumenGlobal()
     {
         return response()->json([
-            'residentes_activos'     => DB::table('residentes')->where('estado', 'A')->count(),
+            'residentes_activos'     => DB::table('residentes')->whereIn('estado', ['A', 'E'])->count(),
             'residentes_inactivos'   => DB::table('residentes')->where('estado', 'I')->count(),
             'sesiones_psicologia'    => DB::table('seguimientos')->count(),
             'reingresos_historicos'  => DB::table('historiali')

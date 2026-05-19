@@ -87,4 +87,14 @@ class PagoController extends Controller
             'cargo' => $cargo
         ]);
     }
+
+    public function getAbonos($id)
+    {
+        $abonos = AbonoPension::where('idcobrospension', $id)
+            ->orderBy('fechaabono', 'desc')
+            ->orderBy('idabonopensiones', 'desc')
+            ->get();
+
+        return response()->json($abonos);
+    }
 }

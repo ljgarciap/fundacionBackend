@@ -46,12 +46,14 @@ class ContabilidadController extends Controller
             'search' => 'nullable|string',
             'start_date' => 'nullable|date',
             'end_date' => 'nullable|date',
+            'limit' => 'nullable|integer|in:10,20,50,100',
         ]);
 
         $channel = $request->input('channel');
         $search = $request->input('search');
         $startDate = $request->input('start_date');
         $endDate = $request->input('end_date');
+        $limit = $request->integer('limit', 10);
 
         $query = null;
 
@@ -66,7 +68,7 @@ class ContabilidadController extends Controller
             if ($endDate) {
                 $query->where('fecha', '<=', $endDate);
             }
-            $data = $query->paginate(20);
+            $data = $query->paginate($limit);
             $mappedItems = collect($data->items())->map(function ($item) {
                 return [
                     'id' => $item->idcolombia,
@@ -89,7 +91,7 @@ class ContabilidadController extends Controller
             if ($endDate) {
                 $query->where('fecha', '<=', $endDate);
             }
-            $data = $query->paginate(20);
+            $data = $query->paginate($limit);
             $mappedItems = collect($data->items())->map(function ($item) {
                 return [
                     'id' => $item->idcolpatria,
@@ -112,7 +114,7 @@ class ContabilidadController extends Controller
             if ($endDate) {
                 $query->where('fecha', '<=', $endDate);
             }
-            $data = $query->paginate(20);
+            $data = $query->paginate($limit);
             $mappedItems = collect($data->items())->map(function ($item) {
                 return [
                     'id' => $item->idefectivorobert,
@@ -142,7 +144,7 @@ class ContabilidadController extends Controller
             if ($endDate) {
                 $query->where('asientosex.fecha', '<=', $endDate);
             }
-            $data = $query->paginate(20);
+            $data = $query->paginate($limit);
             $mappedItems = collect($data->items())->map(function ($item) {
                 return [
                     'id' => $item->idexterna,
@@ -476,5 +478,13 @@ class ContabilidadController extends Controller
             $running = $running + $row->valorentrada - $row->valorsalida;
             $row->update(['acumulado' => $running]);
         }
+    }
+
+    /**
+     * Get list of financial actors.
+     */
+    public function getActores()
+    {
+        return response()->json(\App\Models\Actor::orderBy('nombre', 'asc')->get());
     }
 }

@@ -21,18 +21,21 @@ class UniformeController extends Controller
     )]
     public function index()
     {
+        $abonosSubquery = DB::table('abonouniformes')
+            ->select('iduniformes', DB::raw('COALESCE(SUM(abono), 0) as total_abonado'))
+            ->groupBy('iduniformes');
+
         $uniformes = Uniforme::select(
             'uniformes.*',
             'residentes.nombresr',
             'residentes.apellidosr',
             'residentes.estado',
-            DB::raw('COALESCE(SUM(abonouniformes.abono), 0) as total_abonado'),
-            DB::raw('uniformes.valorcobro - COALESCE(SUM(abonouniformes.abono), 0) as saldo')
+            DB::raw('COALESCE(abonos_sum.total_abonado, 0) as total_abonado'),
+            DB::raw('uniformes.valorcobro - COALESCE(abonos_sum.total_abonado, 0) as saldo')
         )
         ->join('residentes', 'uniformes.idresidentes', '=', 'residentes.idresidentes')
-        ->leftJoin('abonouniformes', 'uniformes.iduniformes', '=', 'abonouniformes.iduniformes')
+        ->leftJoinSub($abonosSubquery, 'abonos_sum', 'uniformes.iduniformes', '=', 'abonos_sum.iduniformes')
         ->whereIn('residentes.estado', ['A', 'E'])
-        ->groupBy('uniformes.iduniformes', 'residentes.idresidentes')
         ->get();
 
         return response()->json($uniformes);

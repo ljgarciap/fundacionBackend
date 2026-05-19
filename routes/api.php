@@ -25,6 +25,11 @@ use App\Http\Controllers\Api\ConceptoController;
 use App\Http\Controllers\Api\PermisoController;
 use App\Http\Controllers\Api\TerapiaController;
 use App\Http\Controllers\Api\DiezmoController;
+use App\Http\Controllers\Api\SystemController;
+
+Route::get('/unauthorized', function () {
+    return response()->json(['error' => 'Unauthenticated.'], 401);
+})->name('login');
 
 Route::post('/login', [AuthController::class, 'login']);
 
@@ -42,6 +47,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/ingresos', [IngresoController::class, 'store']);
     Route::get('/ingresos/{id}/pdf', [IngresoController::class, 'downloadPdf']);
     Route::get('/formatos/ingreso/{id}', [FormatosController::class, 'formularioIngreso']);
+    Route::get('/formatos/residentes/reporte', [FormatosController::class, 'listaResidentesReporte']);
+    Route::get('/formatos/carnet/multiple', [FormatosController::class, 'carnetsMultiple']);
     Route::get('/formatos/carnet/{id}', [FormatosController::class, 'carnet']);
     Route::get('/formatos/barcodes/productos', [FormatosController::class, 'listaBarcodesProductos']);
     Route::get('/formatos/barcodes/residentes', [FormatosController::class, 'listaBarcodesResidentes']);
@@ -50,6 +57,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/pagos', [PagoController::class, 'index']);
     Route::post('/pagos/abono', [PagoController::class, 'storeAbono']);
     Route::post('/pagos/cargo', [PagoController::class, 'storeCargo']);
+    Route::get('/pagos/{id}/abonos', [PagoController::class, 'getAbonos']);
 
     Route::get('/residentes/{id}/seguimientos', [SeguimientoController::class, 'index']);
     Route::post('/seguimientos', [SeguimientoController::class, 'store']);
@@ -87,6 +95,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/contabilidad/movimientos', [\App\Http\Controllers\Api\ContabilidadController::class, 'getMovimientos']);
     Route::post('/contabilidad/movimientos', [\App\Http\Controllers\Api\ContabilidadController::class, 'store']);
     Route::put('/contabilidad/movimientos/{id}', [\App\Http\Controllers\Api\ContabilidadController::class, 'update']);
+    Route::get('/actores', [\App\Http\Controllers\Api\ContabilidadController::class, 'getActores']);
 
     // Módulo de Abastecimiento (Compras y Proveedores)
     Route::get('/proveedores', [ProveedorController::class, 'index']);
@@ -151,6 +160,13 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/usuarios', [\App\Http\Controllers\Api\UserController::class, 'store']);
     Route::put('/usuarios/{id}', [\App\Http\Controllers\Api\UserController::class, 'update']);
     Route::patch('/usuarios/{id}/estado', [\App\Http\Controllers\Api\UserController::class, 'updateEstado']);
+
+    // Módulo de Sistema, Diagnóstico y Notificaciones
+    Route::get('/system/status', [SystemController::class, 'getStatus']);
+    Route::post('/system/autofix', [SystemController::class, 'autoFix']);
+    Route::get('/system/notifications', [SystemController::class, 'getNotifications']);
+    Route::post('/system/notifications/dismiss-all', [SystemController::class, 'dismissAllNotifications']);
+    Route::post('/system/notifications/{id}/dismiss', [SystemController::class, 'dismissNotification']);
 
     Route::get('/ciudades', function () {
         return response()->json(
