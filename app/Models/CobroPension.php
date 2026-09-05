@@ -15,4 +15,9 @@ class CobroPension extends Model
         'valorcobro',
         'idresidentes',
     ];
+
+    public function residente()
+    {
+        return $this->belongsTo(Residente::class, 'idresidentes', 'idresidentes');
+    }
 }

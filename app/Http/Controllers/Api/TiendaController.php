@@ -98,6 +98,25 @@ class TiendaController extends Controller
             'items.*.precio' => 'required|numeric'
         ]);
 
+        // Validar stock disponible ANTES de tocar la base — venta atómica,
+        // si un solo ítem no tiene stock suficiente se rechaza el carrito
+        // completo (hallazgo QA 2026-09-05: el endpoint insertaba la venta
+        // sin chequear stock en ningún punto, permitiendo vender en negativo
+        // pese a que consolidado.md documenta "validar stock" como parte del
+        // proceso ya implementado).
+        foreach ($validated['items'] as $item) {
+            $comprado = DB::table('detallepedido')->where('idproductos', $item['idproductos'])->sum('cantidad');
+            $vendido = DB::table('detalleventa')->where('idproductos', $item['idproductos'])->sum('cantidad');
+            $stockDisponible = $comprado - $vendido;
+
+            if ($item['cantidad'] > $stockDisponible) {
+                $producto = DB::table('productos')->where('idproductos', $item['idproductos'])->first();
+                return response()->json([
+                    'message' => 'Stock insuficiente para ' . ($producto->detalle ?? 'el producto #' . $item['idproductos']) . " (disponible: {$stockDisponible}, solicitado: {$item['cantidad']})"
+                ], 422);
+            }
+        }
+
         return DB::transaction(function() use ($validated) {
             $total = 0;
             foreach ($validated['items'] as $item) {
