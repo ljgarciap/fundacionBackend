@@ -143,9 +143,16 @@ class ResidenteController extends Controller
             ->orderBy('fechaingreso', 'desc')
             ->get();
 
+        // abonopensiones no tiene idresidentes propio (solo idcobrospension)
+        // -- hallazgo QA 2026-09-05: esta consulta filtraba directo por
+        // "idresidentes" sobre una columna inexistente, lo que en MySQL real
+        // crashea con "Unknown column" en cada llamada (SQLite, usado en
+        // tests, no lo detecta porque no valida la columna en el WHERE).
         $abonos = \DB::table('abonopensiones')
-            ->where('idresidentes', $id)
-            ->orderBy('fechaabono', 'desc')
+            ->join('cobrospension', 'abonopensiones.idcobrospension', '=', 'cobrospension.idcobrospension')
+            ->where('cobrospension.idresidentes', $id)
+            ->orderBy('abonopensiones.fechaabono', 'desc')
+            ->select('abonopensiones.*')
             ->get();
 
         $seguimientos = \DB::table('seguimientos')
