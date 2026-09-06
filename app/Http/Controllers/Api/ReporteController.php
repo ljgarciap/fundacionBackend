@@ -56,10 +56,26 @@ class ReporteController extends Controller
      * ───────────────────────────────────────────────────────── */
     public function inventory()
     {
+        // Hallazgo QA 2026-09-05: seleccionaba nombre/stock/precio, columnas
+        // que no existen en productos (reales: detalle/valorcompra/
+        // valorventa; stock es calculado, no una columna) -- crashea en
+        // MySQL real con "Unknown column" cada vez. Mismo cálculo que ya
+        // usa TiendaController::inventory().
         $items = DB::table('productos')
-            ->select('idproductos', 'nombre', 'stock', 'precio')
-            ->orderBy('stock', 'asc')
-            ->get();
+            ->select(
+                'idproductos',
+                'detalle as nombre',
+                'valorventa as precio',
+                DB::raw('(SELECT COALESCE(SUM(cantidad), 0) FROM detallepedido WHERE idproductos = productos.idproductos) as total_comprado'),
+                DB::raw('(SELECT COALESCE(SUM(cantidad), 0) FROM detalleventa WHERE idproductos = productos.idproductos) as total_vendido')
+            )
+            ->get()
+            ->map(function ($p) {
+                $p->stock = $p->total_comprado - $p->total_vendido;
+                return $p;
+            })
+            ->sortBy('stock')
+            ->values();
 
         return response()->json($items);
     }
