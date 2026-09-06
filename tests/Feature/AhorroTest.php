@@ -126,6 +126,32 @@ class AhorroTest extends TestCase
         $response->assertStatus(200)->assertJsonPath('saldo_actual', 55000);
     }
 
+    /**
+     * Hallazgo QA 2026-09-06 (comparación en vivo contra el legado
+     * ahorrosmovimiento.php, ver docs/memory.md): un movimiento con fecha
+     * atrasada respecto al último insertado rompía la cronología del
+     * acumulado -- el legado recalcula en cascada TODO el libro, la
+     * implementación original solo apilaba sobre el último idahorro.
+     */
+    public function test_acumulado_stays_chronologically_consistent_with_a_backdated_entry()
+    {
+        $this->actingAs($this->user)->postJson('/api/ahorros', ['fecha' => '2026-09-01', 'concepto' => 'DIA 1', 'detalle' => 'x', 'idtipologia' => 1, 'valor' => 100000]);
+        $this->actingAs($this->user)->postJson('/api/ahorros', ['fecha' => '2026-09-03', 'concepto' => 'DIA 3', 'detalle' => 'x', 'idtipologia' => 1, 'valor' => 50000]);
+
+        // Insertado DESPUES de "dia 3", pero con fecha ANTERIOR (entre dia 1 y dia 3)
+        $this->actingAs($this->user)->postJson('/api/ahorros', ['fecha' => '2026-09-02', 'concepto' => 'DIA 2 ATRASADO', 'detalle' => 'x', 'idtipologia' => 1, 'valor' => 20000]);
+
+        // 100000 (dia1) + 20000 (dia2) + 50000 (dia3) = 170000, en orden cronologico
+        $this->assertDatabaseHas('ahorro', ['valorentrada' => 100000, 'acumulado' => 100000]);
+        $this->assertDatabaseHas('ahorro', ['valorentrada' => 20000, 'acumulado' => 120000]);
+        $this->assertDatabaseHas('ahorro', ['valorentrada' => 50000, 'acumulado' => 170000]);
+
+        // El saldo actual reportado tiene que ser el cronologicamente ultimo,
+        // no el del ultimo insertado (que fue el dia 2, atrasado)
+        $response = $this->actingAs($this->user)->getJson('/api/ahorros');
+        $response->assertStatus(200)->assertJsonPath('saldo_actual', 170000);
+    }
+
     public function test_index_search_filters_by_concepto_or_detalle()
     {
         $this->actingAs($this->user)->postJson('/api/ahorros', ['fecha' => '2026-09-01', 'concepto' => 'Donación especial', 'detalle' => 'JOREC', 'idtipologia' => 1, 'valor' => 50000]);

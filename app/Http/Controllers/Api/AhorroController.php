@@ -35,8 +35,15 @@ class AhorroController extends Controller
 
         $transacciones = $query->paginate(20);
 
-        // También enviamos el acumulado actual como metadata
-        $saldoActual = Ahorro::orderBy('idahorro', 'desc')->value('acumulado') ?? 0;
+        // También enviamos el acumulado actual como metadata. Ordenado por
+        // fecha (no por idahorro): tras un movimiento con fecha atrasada,
+        // el registro insertado más recientemente ya no es necesariamente
+        // el último cronológicamente (ver hallazgo QA 2026-09-06 en store()).
+        $saldoActual = DB::table('ahorro')
+            ->join('asientosahorro', 'ahorro.idasientosahorro', '=', 'asientosahorro.idasientosahorro')
+            ->orderBy('asientosahorro.fecha', 'desc')
+            ->orderBy('ahorro.idahorro', 'desc')
+            ->value('ahorro.acumulado') ?? 0;
 
         return response()->json([
             'transacciones' => $transacciones,
@@ -65,9 +72,6 @@ class AhorroController extends Controller
         ]);
 
         $movimiento = DB::transaction(function () use ($validated) {
-            // 1. Obtener el acumulado anterior
-            $lastAcumulado = Ahorro::orderBy('idahorro', 'desc')->value('acumulado') ?? 0;
-
             $tipologia = intval($validated['idtipologia']);
             $valor = intval($validated['valor']);
 
@@ -81,7 +85,30 @@ class AhorroController extends Controller
                 $diezmo = 0;
             }
 
-            $nuevoAcumulado = $lastAcumulado + $entrada - $salida;
+            // Hallazgo QA 2026-09-06 (comparación en vivo contra el legado,
+            // ver docs/memory.md): el acumulado se calculaba a partir del
+            // último registro por orden de INSERCIÓN (idahorro desc), no por
+            // fecha -- una fecha atrasada rompía la cronología del libro
+            // (el acumulado dejaba de ser monótono respecto a la fecha). El
+            // legado (ahorrosmovimiento.php) recalcula en cascada TODO el
+            // libro tras cada inserción; acá se aplica el mismo patrón ya
+            // usado en AlmuerzoController/DiezmoController/ContabilidadController
+            // en vez de recorrer la tabla entera: solo se ubica el acumulado
+            // base (el registro vigente justo antes de esta fecha) y se
+            // recalculan en cascada únicamente los posteriores.
+            $prevRow = DB::table('ahorro')
+                ->join('asientosahorro', 'ahorro.idasientosahorro', '=', 'asientosahorro.idasientosahorro')
+                ->where(function ($q) use ($validated) {
+                    $q->where('asientosahorro.fecha', '<', $validated['fecha'])
+                      ->orWhere('asientosahorro.fecha', '=', $validated['fecha']);
+                })
+                ->orderBy('asientosahorro.fecha', 'desc')
+                ->orderBy('ahorro.idahorro', 'desc')
+                ->select('ahorro.acumulado')
+                ->first();
+            $baseAcumulado = $prevRow->acumulado ?? 0;
+
+            $nuevoAcumulado = $baseAcumulado + $entrada - $salida;
 
             // 2. Crear el asiento de ahorro
             $asiento = AsientoAhorro::create([
@@ -99,6 +126,29 @@ class AhorroController extends Controller
                 'idasientosahorro' => $asiento->idasientosahorro,
                 'diezmo' => $diezmo
             ]);
+
+            // 4. Recálculo en cascada de los movimientos posteriores a esta
+            // fecha (o del mismo día, insertados antes) para que el
+            // acumulado siga siendo cronológicamente consistente.
+            $subsequent = DB::table('ahorro')
+                ->join('asientosahorro', 'ahorro.idasientosahorro', '=', 'asientosahorro.idasientosahorro')
+                ->where(function ($q) use ($validated, $ahorro) {
+                    $q->where('asientosahorro.fecha', '>', $validated['fecha'])
+                      ->orWhere(function ($q2) use ($validated, $ahorro) {
+                          $q2->where('asientosahorro.fecha', '=', $validated['fecha'])
+                             ->where('ahorro.idahorro', '>', $ahorro->idahorro);
+                      });
+                })
+                ->orderBy('asientosahorro.fecha', 'asc')
+                ->orderBy('ahorro.idahorro', 'asc')
+                ->select('ahorro.idahorro', 'ahorro.valorentrada', 'ahorro.valorsalida')
+                ->get();
+
+            $currentAcumulado = $nuevoAcumulado;
+            foreach ($subsequent as $row) {
+                $currentAcumulado = $currentAcumulado + $row->valorentrada - $row->valorsalida;
+                DB::table('ahorro')->where('idahorro', $row->idahorro)->update(['acumulado' => $currentAcumulado]);
+            }
 
             return [
                 'asiento' => $asiento,
