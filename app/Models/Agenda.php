@@ -18,4 +18,9 @@ class Agenda extends Model
         'idresidentes',
         'encargado'
     ];
+
+    public function residente()
+    {
+        return $this->belongsTo(Residente::class, 'idresidentes', 'idresidentes');
+    }
 }
