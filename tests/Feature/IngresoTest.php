@@ -67,6 +67,7 @@ class IngresoTest extends TestCase
             $table->string('conyuge')->nullable();
             $table->string('tipodocumento')->nullable();
             $table->string('eps')->nullable();
+            $table->string('tipo_sanguineo', 5)->nullable();
             $table->string('padre')->nullable();
             $table->string('madre')->nullable();
             $table->string('nomfund')->nullable();
@@ -183,6 +184,7 @@ class IngresoTest extends TestCase
                 'fechan' => '2000-01-15',
                 'nombresr' => 'Juan',
                 'apellidosr' => 'Perez',
+                'tipo_sanguineo' => 'O+',
                 'pension' => 300000,
                 'uniforme' => 50000,
                 'fechai' => '2026-09-05',
@@ -224,6 +226,10 @@ class IngresoTest extends TestCase
         $this->assertEquals('Juan', $residente->nombresr);
         // fallback: fechan -> fechanacimiento cuando el frontend no manda fechanacimiento
         $this->assertEquals('2000-01-15', $residente->fechanacimiento);
+        // Regresion 2026-09-06: tipo_sanguineo esta en $fillable pero no tenia
+        // migracion -- cada Ingreso real por la UI crasheaba con "Unknown
+        // column" (ver migracion add_tipo_sanguineo_to_residentes_table).
+        $this->assertEquals('O+', $residente->tipo_sanguineo);
 
         // Autocompletado (Actor) creado para el residente nuevo
         $this->assertDatabaseHas('actores', ['nombre' => 'Juan Perez']);
